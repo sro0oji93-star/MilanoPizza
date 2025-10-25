@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="de" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="headerTitle">Milano Pizza</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .qr-code-container {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            transition: all 0.3s ease;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+        .qr-code-container:hover {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .qr-code-container #qrCode {
+            display: block;
+            cursor: pointer;
+        }
+        .qr-code-container #qrCode canvas {
+            max-width: 100px;
+            height: auto;
+            display: block;
+        }
+        .qr-code-container:hover #qrCode canvas {
+            filter: drop-shadow(0 0 5px rgba(255, 107, 53, 0.5));
+        }
+        .qr-code-container .qr-label {
+            font-size: 11px;
+            color: #666;
+            text-align: center;
+            margin-top: 5px;
+        }
+        .qr-download-btn {
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 8px;
+            transition: all 0.3s ease;
+        }
+        .qr-download-btn:hover {
+            background: #d94e1f;
+            transform: scale(1.1);
+        }
+
+        /* ===== ADMIN PANEL STYLES ===== */
+        .admin-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            z-index: 9999;
+            display: none;
+            overflow-y: auto;
+        }
+
+        .admin-overlay.active {
+            display: block;
+        }
+
+        /* Admin Login Screen */
+        .admin-login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .admin-login-container {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .admin-login-container h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-login-container p {
+            color: #999;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .admin-login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .admin-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .admin-form-group label {
+            color: #555;
+            font-weight: 500;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .admin-form-group input {
+            padding: 12px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .admin-form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .admin-login-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .admin-login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .admin-form-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .admin-form-buttons button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .admin-login-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .admin-back-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .admin-back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 87, 108, 0.4);
+        }
+
+        .admin-error-message {
+            color: #dc3545;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .admin-error-message.show {
+            display: block;
+        }
+
+        /* Admin Panel Content */
+        .admin-panel-content {
+            display: none;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .admin-panel-content.active {
+            display: block;
+        }
+
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .admin-header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-header h1 {
+            color: #333;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .admin-header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .admin-btn {
+            background: #ff6b35;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .admin-btn:hover {
+            background: #e55a2b;
+            transform: translateY(-2px);
+        }
+
+        .admin-btn.secondary {
+            background: #667eea;
+        }
+
+        .admin-btn.secondary:hover {
+            background: #5568d3;
+        }
+
+        .admin-btn.delete {
+            background: #dc3545;
+        }
+
+        .admin-btn.delete:hover {
+            background: #c82333;
+        }
+
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .admin-stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .admin-stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .admin-stat-card .number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #ff6b35;
+        }
+
+        .admin-orders-container {
+            display: grid;
+            gap: 20px;
+        }
+
+        .admin-order-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .admin-order-card:hover {
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .admin-order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 15px;
+        }
+
+        .admin-order-id {
+            font-weight: bold;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .admin-order-status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .admin-order-status.new {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .admin-order-status.completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .admin-order-items {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .admin-order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .admin-order-item:last-child {
+            border-bottom: none;
+        }
+
+        .admin-item-price {
+            color: #ff6b35;
+            font-weight: bold;
+        }
+
+        .admin-order-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .admin-action-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .admin-action-btn:hover {
+            background: #5568d3;
+        }
+
+        .admin-action-btn.delete {
+            background: #dc3545;
+        }
+
+        .admin-action-btn.delete:hover {
+            background: #c82333;
+        }
+
+        .admin-empty-state {
+            background: white;
+            padding: 60px 20px;
+            border-radius: 12px;
+            text-align: center;
+            color: #999;
+        }
+
+        .admin-loading {
+            text-align: center;
+            color: white;
+            font-size: 18px;
+        }
+
+        @keyframes admin-spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .admin-loading i {
+            animation: admin-spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .admin-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .admin-order-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .admin-login-container {
+                padding: 30px 20px;
+            }
+        }
+        
+        /* Mobile QR Code */
+        @media (max-width: 768px) {
+            .qr-code-container {
+                top: 8px;
+                right: 8px;
+                padding: 8px;
+                border-radius: 6px;
+            }
+            .qr-code-container #qrCode canvas {
+                max-width: 80px;
+            }
+            .qr-code-container .qr-label {
+                font-size: 10px;
+                margin-top: 4px;
+            }
+            .qr-download-btn {
+                width: 24px;
+                height: 24px;
+                font-size: 12px;
+                margin-top: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="qrCodeContainer" class="qr-code-container" title="اضغط للنسخ الرابط / Link kopieren">
+        <div id="qrCode"></div>
+        <div class="qr-label">QR Code</div>
+        <button id="downloadQrBtn" class="qr-download-btn" title="تحميل الصورة / Bild herunterladen">
+            <i class="fas fa-download"></i>
+        </button>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="header-info">
+                <h1 id="logoClickable" style="cursor: pointer; user-select: none;"><i class="fas fa-pizza-slice"></i> <span data-i18n="headerTitle">Milano Pizza</span></h1>
+                <p class="restaurant-address">Hauptstraße 8, 29574 Ebstorf</p>
+            </div>
+            <div class="header-buttons">
+                <button id="voiceBtn" class="voice-btn" title="اضغط للتحدث"><i class="fas fa-microphone"></i> <span data-i18n="voiceBtn">Sprache</span></button>
+                <button id="newOrderBtn"><i class="fas fa-plus-circle"></i> <span data-i18n="newOrder">Neue Bestellung</span></button>
+                <button id="languageToggle" class="language-btn" title="تبديل اللغة / Sprache wechseln"><i class="fas fa-globe"></i> <span data-i18n="languageToggle">العربية</span></button>
+                <!-- <button id="adminToggleBtn" class="language-btn" style="background: #ff6b35;" title="لوحة التحكم / Admin Panel"><i class="fas fa-lock"></i> Admin</button> -->
+                <!-- Admin hidden - access via 5 clicks on logo -->
+            </div>
+        </header>
+
+        <div class="categories-top">
+            <h3 data-i18n="categories">Kategorien</h3>
+            <ul id="categoryList">
+                <!-- Categories will be loaded here by JavaScript -->
+            </ul>
+        </div>
+
+        <main>
+            <section class="menu">
+                <h2 id="currentCategoryTitle"><i class="fas fa-utensils"></i> <span data-i18n="selectCategory">Wählen Sie eine Kategorie</span></h2>
+                <div id="searchContainer" class="search-container" style="display: none;">
+                    <input type="text" id="pizzaSearch" class="pizza-search" placeholder="Pizza suchen..." autocomplete="off" inputmode="text">
+                </div>
+                <div id="menuItems" class="menu-items">
+                    <!-- Menu items will be loaded here by JavaScript -->
+                </div>
+            </section>
+
+            <section class="cart">
+                <h2><i class="fas fa-shopping-cart"></i> <span data-i18n="cart">Warenkorb</span></h2>
+                <ul id="cartItems">
+                    <!-- Cart items will be loaded here by JavaScript -->
+                </ul>
+                <div class="cart-summary">
+                    <p><i class="fas fa-calculator"></i> <span data-i18n="totalPrice">Gesamtpreis</span>: <span id="totalPrice">0.00€</span></p>
+                    <p><i class="fas fa-receipt"></i> <span data-i18n="finalPrice">Endpreis</span>: <span id="finalPrice">0.00€</span></p>
+                </div>
+                <div class="customer-details">
+                    <div class="detail-group">
+                        <label for="customerNameInput"><i class="fas fa-user"></i> <span data-i18n="customerName">اسم العميل / Kundenname</span>:</label>
+                        <input type="text" id="customerNameInput" data-i18n-placeholder="customerNamePlaceholder" placeholder="أدخل اسمك / Geben Sie Ihren Namen ein" autocomplete="name" inputmode="text">
+                    </div>
+                    <div class="detail-group">
+                        <label for="customerAddressInput"><i class="fas fa-map-marker-alt"></i> <span data-i18n="customerAddress">عنوان العميل / Kundenadresse</span>:</label>
+                        <input type="text" id="customerAddressInput" data-i18n-placeholder="customerAddressPlaceholder" placeholder="أدخل عنوانك / Geben Sie Ihre Adresse ein" autocomplete="address-line1" inputmode="text">
+                    </div>
+                    <div class="detail-group">
+                        <label for="remarksInput"><i class="fas fa-note-sticky"></i> <span data-i18n="remarks">ملاحظات / Bemerkung</span>:</label>
+                        <textarea id="remarksInput" data-i18n-placeholder="remarksPlaceholder" placeholder="مثال: بدون بصل، شغلات إضافية... / Beispiel: Keine Zwiebeln, Extra..." autocomplete="off" rows="3" style="resize: vertical; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Arial', sans-serif;"></textarea>
+                    </div>
+                </div>
+                <div class="cart-actions">
+                    <button id="sendOrderBtn"><i class="fas fa-paper-plane"></i> <span data-i18n="sendOrder">الطلب إرسال / Bestellung senden</span></button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="invoiceModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2><i class="fas fa-file-invoice-dollar"></i> <span data-i18n="invoiceTitle">Rechnung</span></h2>
+            <div id="invoiceDetails">
+                <!-- Invoice details will be loaded here -->
+            </div>
+            <div class="invoice-actions">
+                <button id="saveInvoiceBtn"><i class="fas fa-save"></i> <span>حفظ الفاتورة / Speichern</span></button>
+                <button id="printInvoiceBtn"><i class="fas fa-print"></i> <span data-i18n="print">Drucken</span></button>
+                <button id="savePdfBtn"><i class="fas fa-file-pdf"></i> <span data-i18n="savePdf">Als PDF speichern</span></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="savedInvoicesModal" class="modal">
+        <div class="modal-content modal-large">
+            <span class="close-button" id="closeSavedInvoices">&times;</span>
+            <h2><i class="fas fa-history"></i> <span data-i18n="savedInvoices">الفواتير المحفوظة</span></h2>
+            <div id="savedInvoicesList" class="saved-invoices-list">
+                <!-- Saved invoices will be displayed here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ADMIN PANEL OVERLAY ===== -->
+    <div id="adminOverlay" class="admin-overlay">
+        <!-- Admin Login Screen -->
+        <div id="adminLoginScreen" class="admin-login-screen">
+            <div class="admin-login-container">
+                <h1>
+                    <i class="fas fa-pizza-slice"></i>
+                    Milano Pizza
+                </h1>
+                <p>Admin Panel - لوحة التحكم</p>
+                
+                <form class="admin-login-form" onsubmit="handleAdminLogin(event)">
+                    <div class="admin-error-message" id="adminErrorMessage"></div>
+                    
+                    <div class="admin-form-group">
+                        <label for="adminPasswordInput">🔐 كلمة المرور / Passwort:</label>
+                        <input 
+                            type="password" 
+                            id="adminPasswordInput" 
+                            placeholder="أدخل كلمة المرور / Passwort eingeben"
+                            autocomplete="off"
+                            required
+                        >
+                    </div>
+                    
+                    <div class="admin-form-buttons">
+                        <button type="submit" class="admin-login-btn">
+                            <i class="fas fa-sign-in-alt"></i> دخول / Anmelden
+                        </button>
+                        <button type="button" class="admin-back-btn" onclick="handleAdminLogout(); return false;">
+                            <i class="fas fa-arrow-left"></i> رجوع / Zurück
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Admin Panel Content -->
+        <div id="adminPanelContent" class="admin-panel-content">
+            <div class="admin-container">
+                <div class="admin-header">
+                    <h1><i class="fas fa-pizza-slice"></i> Milano Pizza - Admin Panel</h1>
+                    <div class="admin-header-buttons">
+                        <button id="adminHomeBtn" class="admin-btn" style="background: #4CAF50; order: -1;" onclick="handleAdminLogout(); return false;">
+                            <i class="fas fa-home"></i> الرئيسية / Home
+                        </button>
+                        <button id="adminRefreshBtn" class="admin-btn admin-btn secondary">
+                            <i class="fas fa-sync-alt"></i> تحديث / Aktualisieren
+                        </button>
+                        <button id="adminClearAllBtn" class="admin-btn admin-btn delete">
+                            <i class="fas fa-trash"></i> مسح الكل / Alle löschen
+                        </button>
+                        <button id="adminLogoutBtn" class="admin-btn admin-btn delete">
+                            <i class="fas fa-sign-out-alt"></i> خروج / Abmelden
+                        </button>
+                    </div>
+                </div>
+
+                <div class="admin-stats">
+                    <div class="admin-stat-card">
+                        <h3><i class="fas fa-shopping-bag"></i> إجمالي الطلبات / Gesamtbestellungen</h3>
+                        <div class="number" id="adminTotalOrders">0</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <h3><i class="fas fa-hourglass-start"></i> طلبات جديدة / Neue Bestellungen</h3>
+                        <div class="number" id="adminNewOrders">0</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <h3><i class="fas fa-money-bill-wave"></i> إجمالي المبيعات / Gesamtumsatz</h3>
+                        <div class="number" id="adminTotalSales">0€</div>
+                    </div>
+                </div>
+
+                <div id="adminOrdersContainer" class="admin-orders-container">
+                    <div class="admin-loading">
+                        <i class="fas fa-spinner"></i> جاري التحميل / Wird geladen...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK - UMD Build -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
+
+    <!-- QR Code Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <!-- HTML2Canvas Library for downloading QR code -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script src="i18n.js"></script>
+    <script src="script.js"></script>
+    <script src="admin-script.js"></script>
+    <script src="admin-realtime.js"></script>
+</body>
+</html>

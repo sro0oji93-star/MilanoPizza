@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Milano Pizza - QR Code</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        .header {
+            margin-bottom: 30px;
+        }
+        .logo {
+            font-size: 60px;
+            margin-bottom: 10px;
+        }
+        h1 {
+            color: #333;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+        .qr-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px solid #667eea;
+        }
+        .qr-code {
+            width: 280px;
+            height: 280px;
+            margin: 0 auto;
+            display: block;
+            border-radius: 10px;
+        }
+        .description {
+            color: #555;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+            text-align: right;
+        }
+        .category-item {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #555;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-direction: column;
+        }
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        .btn-secondary:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+        .footer {
+            font-size: 12px;
+            color: #999;
+            margin-top: 20px;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+            .qr-code {
+                width: 220px;
+                height: 220px;
+            }
+            .categories {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🍕</div>
+            <h1>Milano Pizza</h1>
+            <p class="subtitle">امسح QR Code للوصول إلى المتجر</p>
+        </div>
+
+        <div class="qr-container">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=https://sro0oji93-star.github.io/milano-pizzaa/" 
+                 alt="QR Code - Milano Pizza" 
+                 class="qr-code">
+        </div>
+
+        <p class="description">
+            قم بمسح رمز QR ضوئياً أو انقر على الزر أسفله للوصول إلى متجرنا الإلكتروني والاستمتاع بأشهى البيتزا والوجبات اللذيذة.
+        </p>
+
+        <div class="categories">
+            <div class="category-item">🍕 بيتزا</div>
+            <div class="category-item">🍔 برجر</div>
+            <div class="category-item">🍝 باستا</div>
+            <div class="category-item">🥗 سلطة</div>
+            <div class="category-item">🍟 سناكس</div>
+            <div class="category-item">🥙 جيروس</div>
+        </div>
+
+        <div class="action-buttons">
+            <a href="https://sro0oji93-star.github.io/milano-pizzaa/" class="btn btn-primary">
+                ↗️ افتح المتجر الآن
+            </a>
+            <button class="btn btn-secondary" onclick="window.print()">
+                🖨️ اطبع QR Code
+            </button>
+        </div>
+
+        <div class="footer">
+            <p>Milano Pizza © 2024 | جميع الحقوق محفوظة</p>
+        </div>
+    </div>
+</body>
+</html>
